@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PDF Analyzer - About</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        :root{
+            --bg:#f1f5f9;
+            --card:#ffffff;
+            --accent:#2b6cb0;
+            --muted:#6b7280;
+            --user:#3182ce;
+            --bot:#edf2f7;
+            --bot-text:#1f2937;
+            --user-text:#ffffff;
+        }
+        body{
+            font-family: Inter, Arial, Helvetica, sans-serif;
+            background: linear-gradient(180deg, var(--bg), #eef2ff 60%);
+            margin:0; padding:0; -webkit-font-smoothing:antialiased;
+        }
+
+        .chat-container{
+            width:100%;
+            max-width:900px;
+            margin:36px auto;
+            background:var(--card);
+            border-radius:12px;
+            box-shadow:0 6px 30px rgba(16,24,40,0.08);
+            overflow:hidden;
+            display:flex;
+            flex-direction:column;
+        }
+
+        .chat-header{
+            background:linear-gradient(90deg,var(--accent),#2c5282);
+            color:#fff;
+            padding:16px 20px;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+        }
+        .chat-header .title{font-weight:600}
+        .file-info{opacity:.9; font-size:.95rem}
+
+        .chat-window{
+            height:520px;
+            overflow:auto;
+            padding:20px 24px;
+            background:linear-gradient(180deg, #ffffff, #fbfdff);
+            display:flex;
+            flex-direction:column;
+            gap:12px;
+        }
+
+        .message{display:flex; gap:12px; align-items:flex-end}
+        .message.user{justify-content:flex-end}
+        .message.agent{justify-content:flex-start}
+
+        .message .icon{
+            width:36px; height:36px; min-width:36px;
+            border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+            font-size:16px; color:#fff;
+        }
+        .message.user .icon{background:var(--user)}
+        .message.agent .icon{background:linear-gradient(90deg,#e2e8f0,#edf2ff); color:var(--bot-text); font-size:14px}
+
+        .bubble{
+            max-width:78%; padding:12px 16px; border-radius:12px; line-height:1.4; white-space:pre-wrap; word-wrap:break-word;
+            box-shadow:0 1px 0 rgba(16,24,40,0.02);
+        }
+        .message.user .bubble{background:var(--user); color:var(--user-text); border-bottom-right-radius:6px}
+        .message.agent .bubble{background:var(--bot); color:var(--bot-text); border-bottom-left-radius:6px}
+
+        .chat-input{display:flex; gap:12px; padding:16px; border-top:1px solid rgba(15,23,42,0.04); align-items:center}
+        .chat-input input[type="text"]{flex:1;padding:12px 14px;border-radius:10px;border:1px solid #e6edf3;font-size:1rem}
+        .chat-input button{background:var(--accent); color:#fff; border:none;padding:10px 16px;border-radius:10px;cursor:pointer}
+        .chat-input button:hover{filter:brightness(.95)}
+
+        @media (max-width:600px){
+            .chat-window{height:60vh;padding:12px}
+            .bubble{max-width:85%}
+            .chat-container{margin:12px}
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="title">Ask a Question about the PDF</div>
+            <div id="fileInfo" class="file-info"></div>
+        </div>
+
+        <div id="chat" class="chat-window" aria-live="polite"></div>
+
+        <form id="chatForm" class="chat-input" action="javascript:void(0);">
+            <input type="text" id="question" placeholder="Type your question here" autocomplete="off" />
+            <button id="askBtn" type="submit">Send</button>
+        </form>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const fileName = params.get('file_name');
+        const fileInfo = document.getElementById('fileInfo');
+        // fileInfo.textContent = fileName ? `File: ${fileName}` : '';
+
+        const chat = document.getElementById('chat');
+        const questionInput = document.getElementById('question');
+        const chatForm = document.getElementById('chatForm');
+
+        function appendMessage(text, who="agent") {
+            const msg = document.createElement('div');
+            msg.className = `message ${who}`;
+            const inner = document.createElement('div');
+            inner.className = 'bubble';
+            inner.textContent = text;
+            msg.appendChild(inner);
+            chat.appendChild(msg);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        // Optional: show a small initial system message
+        appendMessage('Hi There!, How can I help with your attachment?', 'agent');
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const question = questionInput.value.trim();
+            if (!question) return;
+
+            // add user message to UI
+            appendMessage(question, 'user');
+            questionInput.value = '';
+            appendMessage('Fetching answer...', 'agent');
+
+            try {
+                const res = await fetch('/api/query_rag', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ file_name: fileName, question: question })
+                });
+
+                // remove the last 'Fetching answer...' placeholder
+                const placeholders = chat.querySelectorAll('.message.agent');
+                for (let i = placeholders.length - 1; i >= 0; i--) {
+                    const el = placeholders[i];
+                    if (el && el.textContent === 'Fetching answer...') { el.remove(); break; }
+                }
+
+                if (!res.ok) {
+                    const err = await res.json().catch(()=>({detail:'Request failed'}));
+                    appendMessage(`Error: ${err.detail || res.statusText}`, 'agent');
+                    return;
+                }
+
+                const data = await res.json();
+                const answer = data.answer || data.Answer || data.summary || data.result || 'No answer returned.';
+                appendMessage(answer, 'agent');
+
+            } catch (err) {
+                // remove placeholder
+                const placeholders = chat.querySelectorAll('.message.agent');
+                for (let i = placeholders.length - 1; i >= 0; i--) {
+                    const el = placeholders[i];
+                    if (el && el.textContent === 'Fetching answer...') { el.remove(); break; }
+                }
+                appendMessage('Network error. Please try again.', 'agent');
+                console.error(err);
+            }
+        });
+
+        // allow Enter to submit
+        questionInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                chatForm.dispatchEvent(new Event('submit'));
+            }
+        });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PDF Analyzer - About</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8f9fa;
+            margin: 0;
+            padding: 0;
+        }
+        .navbar {
+            background: #3182ce;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            height: 56px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .navbar .nav-title {
+            color: #fff;
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-right: auto;
+            text-decoration: none;
+        }
+        .navbar .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            margin-left: 24px;
+            font-size: 1rem;
+            transition: color 0.2s;
+        }
+        .navbar .nav-links a:hover {
+            color: #c3dafe;
+        }
+        .container {
+            max-width: 500px;
+            margin: 60px auto;
+            background: #fff;
+            padding: 32px 24px;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        h1 {
+            color: #2d3748;
+            margin-bottom: 16px;
+        }
+        p {
+            color: #4a5568;
+            margin-bottom: 24px;
+        }
+        ul {
+            color: #4a5568;
+            text-align: left;
+            margin: 0 auto 24px auto;
+            max-width: 400px;
+            padding-left: 20px;
+        }
+        .footer {
+            margin-top: 40px;
+            color: #a0aec0;
+            font-size: 0.95em;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="nav-title">PDF Analyzer</a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/about">About</a>
+        </div>
+    </nav>
+    <section class="container">
+    <h3> PDF Uploaded Successfully</h3>
+        <div class="info">
+            <p id="message"></p>
+            <p>Characters extracted: <strong id="chars"></strong></p>
+        </div>
+        <div>
+            <button onclick="window.location.href='/summarize?file_name='+encodeURIComponent(fileName)">Summarize PDF</button>
+            <button onclick="window.location.href='/query?file_name='+encodeURIComponent(fileName)">Ask a Question</button>
+        </div>
+    </section>
+
+    <script>
+        // read data passed via query parameters
+        const params = new URLSearchParams(window.location.search);
+        const fileName = params.get('file_name');
+        document.getElementById('message').textContent = params.get('message') || '';
+        document.getElementById('chars').textContent = params.get('characters_extracted') || '';
+    </script>
+</body>
+</html>

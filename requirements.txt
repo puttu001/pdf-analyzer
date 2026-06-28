@@ -1,0 +1,29 @@
+# --- Core Web Framework ---
+fastapi
+uvicorn[standard]
+asyncio
+
+# --- PDF Processing ---
+PyMuPDF             
+# or alternatively:
+# pdfplumber
+
+# --- Embeddings and LLMs ---
+google-generativeai
+sentence-transformers       
+
+# --- Vector Store ---
+chromadb            
+
+# --- Utilities ---
+python-dotenv       
+# tqdm                # progress bars (optional but nice for uploads)
+python-multipart  #for upload handling
+
+#-----other-----
+# pandas
+aiofiles
+jinja2
+
+#-----storage-----
+# azure-storage-blob

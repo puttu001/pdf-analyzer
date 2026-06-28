@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PDF Analyzer - Home</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8f9fa;
+            margin: 0;
+            padding: 0;
+        }
+        .navbar {
+            background: #3182ce;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            height: 56px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .navbar .nav-title {
+            color: #fff;
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-right: auto;
+            text-decoration: none;
+        }
+        .navbar .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            margin-left: 24px;
+            font-size: 1rem;
+            transition: color 0.2s;
+        }
+        .navbar .nav-links a:hover {
+            color: #c3dafe;
+        }
+        .container {
+            max-width: 500px;
+            margin: 60px auto;
+            background: #fff;
+            padding: 32px 24px;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        h1 {
+            color: #2d3748;
+            margin-bottom: 16px;
+        }
+        p {
+            color: #4a5568;
+            margin-bottom: 32px;
+        }
+        input[type="file"] {
+            margin-bottom: 20px;
+        }
+        button {
+            background: #3182ce;
+            color: #fff;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #2563eb;
+        }
+        .footer {
+            margin-top: 40px;
+            color: #a0aec0;
+            font-size: 0.95em;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="nav-title">PDF Analyzer</a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/about">About</a>
+        </div>
+    </nav>
+    <div class="container">
+        <h1>PDF Analyzer</h1>
+        <p>Upload your PDF file to analyze its content, extract text, and gain insights.</p>
+        <form id="uploadForm" action="/api/upload" method="post" enctype="multipart/form-data">
+            <input type="file" name="file" accept=".pdf" required>
+            <br>
+            <button type="submit">Analyze PDF</button>
+        </form>
+    </div>
+
+    <div class="footer" align="center">
+        &copy; 2025 PDF Analyzer
+    </div>
+</body>
+
+<!-- <script>
+    const form = document.getElementById('uploadForm');
+
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(form);
+
+    try {
+        const res = await fetch('/api/upload', {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+            // Redirect to success page with info
+            const params = new URLSearchParams({
+                file_name: data.file_path,
+                message: data.message,
+                characters_extracted: data.characters_extracted
+            });
+            window.location.href = `/success?${params.toString()}`;
+        } else {
+            alert(`Upload failed: ${data.detail || res.statusText}`);
+        }
+    } catch (err) {
+        alert(`Error: ${err.message}`);
+    }
+});
+
+</script> -->
+
+
+<!-- 
+<script>
+const form = document.getElementById('uploadForm');
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(form);
+
+    try {
+        // Step 1: Upload PDF
+        const res = await fetch('/api/upload', {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            alert(`Upload failed: ${data.detail || res.statusText}`);
+            return;
+        }
+
+        // ✅ Step 2: Create embeddings automatically
+        const fileName = data.file_path;
+        try {
+            const embedRes = await fetch('/api/embed_pdf', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ file_name: fileName })
+            });
+
+            const embedData = await embedRes.json();
+
+            if (embedRes.ok) {
+                console.log(`✅ Embedding done: ${embedData.message}`);
+            } else {
+                console.warn(`⚠️ Embedding failed: ${embedData.detail || 'Unknown error'}`);
+            }
+        } catch (embedErr) {
+            console.error('Embedding request failed:', embedErr);
+        }
+
+        // ✅ Step 3: Redirect to query page
+        const params = new URLSearchParams({
+            file_name: fileName,
+            message: data.message,
+            characters_extracted: data.characters_extracted
+        });
+        window.location.href = `/query?${params.toString()}`;
+
+    } catch (err) {
+        alert(`Error: ${err.message}`);
+    }
+});
+</script> -->
+
+
+<script>
+const form = document.getElementById('uploadForm');
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(form);
+
+    try {
+        // Step 1: Upload PDF
+        const res = await fetch('/api/upload', {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            alert(`Upload failed: ${data.detail || res.statusText}`);
+            return;
+        }
+
+        const fileName = data.file_path;
+
+        // Step 2: Trigger Embedding in Background
+        (async () => {
+            try {
+                const embedRes = await fetch('/api/embed_pdf', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ file_name: fileName })
+                });
+                const embedData = await embedRes.json();
+                if (embedRes.ok)
+                    console.log(`✅ Embedding done: ${embedData.message}`);
+                else
+                    console.warn(`⚠️ Embedding failed: ${embedData.detail || 'Unknown error'}`);
+            } catch (embedErr) {
+                console.error('Embedding request failed:', embedErr);
+            }
+        })();
+
+        // Step 3: Redirect to success page (same as before)
+        const params = new URLSearchParams({
+            file_name: fileName,
+            message: data.message,
+            characters_extracted: data.characters_extracted
+        });
+        window.location.href = `/success?${params.toString()}`;
+
+    } catch (err) {
+        alert(`Error: ${err.message}`);
+    }
+});
+</script>
+
+
+</html>

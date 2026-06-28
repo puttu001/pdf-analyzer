@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PDF Analyzer - Summarize</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css?family=Inter:400,600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            background: linear-gradient(135deg, #e0e7ff 0%, #f8fafc 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: #2563eb;
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            height: 60px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .navbar .nav-title {
+            color: #fff;
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-right: auto;
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+        .navbar .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            margin-left: 28px;
+            font-size: 1.05rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .navbar .nav-links a:hover {
+            color: #a5b4fc;
+        }
+       .container {
+        width: 90vw;
+        max-width: 900px;
+        min-height: 70vh;
+        margin: 40px auto 0 auto;
+        background: #fff;
+        padding: 40px 32px 32px 32px;
+        border-radius: 18px;
+        box-shadow: 0 4px 24px rgba(37,99,235,0.10);
+        text-align: center;
+    }
+        h2 {
+            color: #1e293b;
+            margin-bottom: 18px;
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        #info {
+            color: #64748b;
+            margin-bottom: 28px;
+            font-size: 1.05rem;
+            background: #f1f5f9;
+            padding: 10px 0;
+            border-radius: 6px;
+        }
+        #summarizeBtn {
+            background: linear-gradient(90deg, #2563eb 0%, #60a5fa 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 32px;
+            font-size: 1.08rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(37,99,235,0.08);
+            transition: background 0.2s, transform 0.1s;
+            margin-bottom: 24px;
+        }
+        #summarizeBtn:hover {
+            background: linear-gradient(90deg, #1d4ed8 0%, #3b82f6 100%);
+            transform: translateY(-2px) scale(1.03);
+        }
+        #result {
+            margin-top: 18px;
+            color: #334155;
+            background: #f3f4f6;
+            border-radius: 8px;
+            padding: 18px 16px;
+            min-height: 40px;
+            font-size: 1.07rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+            word-break: break-word;
+        }
+        .footer {
+            margin-top: 60px;
+            color: #a0aec0;
+            font-size: 0.97em;
+            text-align: center;
+        }
+        @media (max-width: 600px) {
+            .container {
+                max-width: 98vw;
+                padding: 24px 8vw;
+            }
+            h2 {
+                font-size: 1.3rem;
+            }
+            #summarizeBtn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+  <div class="navbar">
+    <span class="nav-title">PDF Analyzer</span>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/about">About</a>
+    </div>
+  </div>
+  <div class="container">
+    <h2>Summarize PDF</h2>
+    <p id="info"></p>
+    <button id="summarizeBtn">Generate Summary</button>
+    <div id="result"></div>
+  </div>
+  <div class="footer">
+    &copy; 2024 PDF Analyzer. All rights reserved.
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const fileName = params.get('file_name');
+    // document.getElementById('info').textContent = `File: ${fileName}`;
+    const shortName = fileName.split(/[/\\]/).pop(); // works for both / and \
+    document.getElementById('info').textContent = `File: ${shortName}`;
+
+    document.getElementById('summarizeBtn').addEventListener('click', async () => {
+      const resultDiv = document.getElementById('result');
+      resultDiv.textContent = 'Summarizing...';
+
+      const res = await fetch('/api/summarize', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ file_name: fileName, summary_type: 'short' })
+      });
+
+      const data = await res.json();
+      resultDiv.textContent = data.Summary || 'No summary returned.';
+    });
+  </script>
+</body>
+</html>
